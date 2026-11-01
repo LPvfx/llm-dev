@@ -62,7 +62,7 @@ git clone https://github.com/LPvfx/llm-dev ~/dev/llm-dev && cd ~/dev/llm-dev
   Anthropic doesn't support non-Claude models behind Claude Code, so treat this
   as an experiment; for serious work on other models use OpenCode.
 - **`bin/wt`** - worktree + tmux helper for running agents side by side.
-- **`mcp/`** - MCP servers for DCCs and creative apps (Blender, Resolve,
+- **`mcp/README.md`** - MCP servers for DCCs and creative apps (Blender, Resolve,
   TouchDesigner, ComfyUI...), with notes on maturity and how to add them.
 
 ## Realistic expectations on a 64GB M5 Pro
