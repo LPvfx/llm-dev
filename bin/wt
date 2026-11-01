@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# wt - git worktrees + tmux for running several agents side by side.
+#
+#   wt new NAME [AGENT]   new branch + worktree in ../<repo>.wt/NAME, opens a
+#                         tmux window there running AGENT (default: claude)
+#   wt ls                 list worktrees
+#   wt diff NAME          diff a worktree's branch against the main branch
+#   wt rm NAME            remove worktree and its branch (asks first)
+#
+# AGENT can be anything: claude, opencode, "claude-gw gpt", aider ...
+#   wt new auth-fix
+#   wt new auth-fix-qwen "claude-gw local-coder"   # same task, other model
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not in a git repo" >&2; exit 1; }
+repo=$(basename "$root")
+base_dir="$(dirname "$root")/${repo}.wt"
+main=$(git -C "$root" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^origin/@@' || true)
+main=${main:-$(git -C "$root" branch --show-current)}
+
+cmd=${1:-ls}; shift || true
+case "$cmd" in
+  new)
+    name=${1:?name}; agent=${2:-claude}
+    dir="$base_dir/$name"
+    mkdir -p "$base_dir"
+    git -C "$root" worktree add -b "wt/$name" "$dir" "$main"
+    # carry over untracked env files so the agent can run things
+    for f in .env .env.local; do [[ -f "$root/$f" ]] && cp "$root/$f" "$dir/"; done
+    if [[ -n "${TMUX:-}" ]]; then
+      tmux new-window -n "$name" -c "$dir" "$agent; exec \$SHELL"
+    elif command -v tmux >/dev/null; then
+      tmux new-session -A -s "$repo" -n "$name" -c "$dir" "$agent; exec \$SHELL"
+    else
+      echo "worktree ready: cd $dir && $agent"
+    fi
+    ;;
+  ls)   git -C "$root" worktree list ;;
+  diff) name=${1:?name}; git -C "$root" diff "$main...wt/$name" ;;
+  rm)
+    name=${1:?name}; dir="$base_dir/$name"
+    read -r -p "remove worktree $dir and branch wt/$name? [y/N] " ok
+    [[ $ok == y* ]] || exit 0
+    git -C "$root" worktree remove "$dir"
+    git -C "$root" branch -D "wt/$name"
+    ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
+esac

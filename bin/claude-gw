@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# claude-gw [MODEL] [claude args...]
+#
+# Launch Claude Code against the LiteLLM gateway instead of Anthropic directly,
+# so the main loop runs on another model. Experimental by nature: Claude Code
+# is tuned for Claude, and other models will be weaker at its tool use.
+#
+#   claude-gw                 -> local-coder (Qwen3-Coder on Ollama)
+#   claude-gw gpt             -> GPT via OpenRouter
+#   claude-gw qwen-cloud -p "explain this repo"
+#
+# Your normal `claude` command is untouched and keeps using your login.
+set -euo pipefail
+
+MODEL="local-coder"
+if [[ $# -gt 0 && $1 != -* ]]; then MODEL="$1"; shift; fi
+
+URL="${LITELLM_URL:-http://localhost:4000}"
+KEY="${LITELLM_MASTER_KEY:-sk-local-dev}"
+curl -fsS "$URL/health/liveliness" >/dev/null 2>&1 \
+  || { echo "gateway not running on $URL - start it: llm-dev/gateway/run.sh" >&2; exit 1; }
+
+export ANTHROPIC_BASE_URL="$URL"
+export ANTHROPIC_AUTH_TOKEN="$KEY"
+export ANTHROPIC_MODEL="$MODEL"
+# background tasks (titles, summaries) go to the small local model
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="${GW_FAST_MODEL:-local-fast}"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL"
+export DISABLE_PROMPT_CACHING=1
+# non-Anthropic backends reject Claude-specific pre-release request fields
+export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1
+export CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1
+
+echo "claude via gateway -> $MODEL" >&2
+exec claude "$@"

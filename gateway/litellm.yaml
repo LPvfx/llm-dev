@@ -1,0 +1,64 @@
+# LiteLLM gateway: one local endpoint (http://localhost:4000) in front of
+# local and cloud models. Claude Code, OpenCode and scripts all point here.
+#
+# Start:  ./gateway/run.sh          Logs/spend: http://localhost:4000/ui
+#
+# model_name   = what clients ask for
+# litellm_params.model = provider/model it really goes to
+# Keys come from the environment (see ../.env.example), never this file.
+
+model_list:
+  # --- local (Ollama, MLX backend on Apple Silicon) ------------------------
+  - model_name: local-coder          # Qwen3-Coder 30B-A3B MoE: the executor
+    litellm_params:
+      model: ollama_chat/qwen3-coder:30b
+      api_base: http://localhost:11434
+      keep_alive: 30m
+  - model_name: local-fast           # small model for summaries / commit msgs
+    litellm_params:
+      model: ollama_chat/qwen3:8b
+      api_base: http://localhost:11434
+  - model_name: local-mlx            # anything served by ./local/serve-mlx.sh
+    litellm_params:
+      model: openai/default
+      api_base: http://localhost:8080/v1
+      api_key: none
+
+  # --- cloud via OpenRouter (one key, hundreds of models) -----------------
+  # Model IDs move fast: check https://openrouter.ai/models and update these.
+  - model_name: gpt
+    litellm_params:
+      model: openrouter/openai/gpt-5
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: gemini
+    litellm_params:
+      model: openrouter/google/gemini-2.5-pro
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: deepseek
+    litellm_params:
+      model: openrouter/deepseek/deepseek-chat
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: qwen-cloud           # same family as local-coder, bigger, fast
+    litellm_params:
+      model: openrouter/qwen/qwen3-coder
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  # --- Claude via API key (only needed for experiments through the gateway;
+  #     day-to-day Claude Code just uses your normal login) -----------------
+  - model_name: claude
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+router_settings:
+  # if the local model is down or too slow, fall back to the cloud twin
+  fallbacks:
+    - local-coder: [qwen-cloud]
+  timeout: 600
+
+litellm_settings:
+  drop_params: true                  # ignore params a backend doesn't support
+  request_timeout: 600
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

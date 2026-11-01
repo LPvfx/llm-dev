@@ -1,0 +1,12 @@
+# Ollama models pulled by ./local/pull.sh - one tag per line.
+# Sized for a 64GB Mac (~56GB usable by the GPU). Edit freely.
+
+qwen3-coder:30b        # ~19GB  MoE (3B active) - fast, solid tool calling; the executor
+qwen3:8b               # ~5GB   quick summaries, commit messages, cheap side jobs
+gpt-oss:20b            # ~13GB  OpenAI's open-weight model, good reasoning
+nomic-embed-text       # tiny   embeddings for local search / RAG experiments
+
+# Bigger / optional - uncomment to try:
+# qwen3:32b            # ~20GB  dense, slower, stronger reasoning
+# devstral:24b         # ~14GB  Mistral's agentic coding model
+# llama3.3:70b         # ~43GB  fits, but ~7 tok/s on M5 Pro
