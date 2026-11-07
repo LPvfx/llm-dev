@@ -24,13 +24,17 @@ claude mcp list      # check it connected
 | Blender | "MCP for Blender" (ahujasid, community) | mature, very popular | Had 4 CVEs in 2026. Prefer the official server. |
 | Unreal 5.8 | Epic first-party plugin | experimental | Minimal toolset; the API is still changing. [Notes](https://www.strayspark.studio/blog/epic-official-mcp-plugin-ue5-8-vs-third-party) |
 | Houdini | [tmdag/houdini-mcp](https://github.com/tmdag/houdini-mcp) | very early | H22, about 190 tools, Solaris "stage" profile, Hydra viewport capture. Linux-tested only. Good base to fork. |
-| Houdini | [JTCHE/houdini-mcp](https://github.com/JTCHE/houdini-mcp), [eliiik/houdini-mcp](https://github.com/eliiik/houdini-mcp) | experimental | Smaller alternatives. No official SideFX server yet. |
-| TouchDesigner | [8beeeaaat/touchdesigner-mcp](https://github.com/8beeeaaat/touchdesigner-mcp) | community, the most usable | MIT, `.tox` bridge, best docs. [Guide](https://mcp.directory/blog/touchdesigner-mcp-complete-guide-2026) |
+| Houdini | [healkeiser/fxhoudinimcp](https://github.com/healkeiser/fxhoudinimcp) | community, active | MIT. 188 tools, 8 resources, 9 prompts. CI-tested on 20.5, 21.0 and 22.0.368. Install docs for macOS, Windows and Linux. **The best Mac option for H22 right now.** No tagged releases, so pin a commit. |
+| Houdini | [dcc-mcp/dcc-mcp-houdini](https://github.com/dcc-mcp/dcc-mcp-houdini/releases) | community, frequent releases (v0.45.0, Oct 2026) | Part of the DCC-MCP family. About 296 typed tools, including HDA management, Solaris AOVs and EXR denoise. Fast-moving, so pin a version. |
+| Houdini | [JTCHE/houdini-mcp](https://github.com/JTCHE/houdini-mcp), [eliiik/houdini-mcp](https://github.com/eliiik/houdini-mcp) | experimental | Smaller alternatives. Still no official SideFX server. |
+| TouchDesigner | [TouchDesigner/TDMCP](https://github.com/TouchDesigner/TDMCP) ([post](https://derivative.ca/community-post/derivative-tdmcp-mcp-server-touchdesigner-beta/75406)) | **official** (Derivative), public beta, v1.1.54 | One `.tox` serving MCP on localhost. 26 tools: create, wire and edit ops; sample CHOP/TOP/SOP/POP/DAT live; render an op to an image; cook profiling; docs lookup. Agent skills live in [TDMCPSkills](https://github.com/TouchDesigner/TDMCPSkills). Needs TD 2025.33070+. "Shared Use" licence: free to use, not to redistribute. |
+| TouchDesigner | [8beeeaaat/touchdesigner-mcp](https://github.com/8beeeaaat/touchdesigner-mcp) | community | MIT, `.tox` bridge, good docs. Superseded by TDMCP for most uses. [Guide](https://mcp.directory/blog/touchdesigner-mcp-complete-guide-2026) |
 | Nuke | [Pimpolo123/nuke-mcp](https://github.com/Pimpolo123/nuke-mcp), [fxphd/nuke_mcp](https://github.com/fxphd/nuke_mcp) | experimental | 57 tools: node graph, 3D, deep, tracking, render. |
-| DaVinci Resolve | [samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp) | community | Most-cited Resolve server; the free Resolve has limited scripting. |
+| DaVinci Resolve | Built-in MCP server (Resolve Studio 21.1+) | **official** (Blackmagic), Studio only | Supports Claude Code. Analyses projects, organises media, adjusts settings, batch-renders. 21.2 extends the assistant to Color and Fusion. [21.1 notes](https://www.cined.com/davinci-resolve-21-1-released-ai-assistant-integration-via-mcp-individual-hdr-trims-and-python-scripting-moves-to-studio/) |
+| DaVinci Resolve | [samuelgursky/davinci-resolve-mcp](https://github.com/samuelgursky/davinci-resolve-mcp) | community | Most-cited community server. From 21.1, advanced Python scripting is Studio only, so expect it to need Studio as well. |
 
 ## Day-one suggestion
 
-1. **TouchDesigner MCP**, free and the most usable. Try "build me a feedback network driven by audio".
+1. **Derivative TDMCP**, the official server. Try "build me a feedback network driven by audio" and let it render the TOP back to check its own work.
 2. **Official Blender MCP**, in a scratch scene.
 3. **Comfy MCP**, once comfy-cloud is up, so Claude can build and run workflows directly.
